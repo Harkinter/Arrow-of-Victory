@@ -8,6 +8,11 @@ public class Controls : MonoBehaviour
 
     // Private values
     private OverworldControl input; // The entire input system
+
+    private void OnDestroy()
+    {
+        input.Disable();
+    }
     private void Awake()
     {
         input = new();

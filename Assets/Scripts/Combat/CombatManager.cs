@@ -4,22 +4,67 @@ using UnityEngine;
 
 public class CombatManager : MonoBehaviour
 {
-    public List<EntityCombatant> inFight;
+    private CombatBridge BridgeInstance => CombatBridge.Instance;
+    [SerializeField] private List<Transform> _playerSpawnPoints = new(4);
+    [SerializeField] private List<Transform> _enemySpawnPoints = new(4);
+    private readonly List<GameObject> _inCombat = new(8);
+    private int _nextInOrder;
 
-    private int nextInOrder = 0;
+    private void Start()
+    {
+        SpawnCombatants();
+        Refresh();
+    }
+
     public void NextTurn()
     {
-        if (nextInOrder > inFight.Count - 1) nextInOrder = 0;
-        
-        nextInOrder++;
-    }
-    public void RefreshInitiative()
-    {
-        inFight.OrderBy(o => o._baseCombatant._initiative);
+        if (_inCombat.Count == 0) return;
+
+        _nextInOrder %= _inCombat.Count;
+
+        GameObject combatantObject = _inCombat[_nextInOrder];
+        if (!combatantObject.TryGetComponent(out TurnInterface turn))
+        {
+            Debug.LogError($"{combatantObject.name} has no turn component.", combatantObject);
+            return;
+        }
+
+        turn.Act();
+        _nextInOrder++;
     }
 
-    private void BeginTurn(EntityCombatant activeCombatant)
+    public void Refresh()
     {
-        // TODO : Implement combat controls for AI and Player
+        _inCombat.OrderBy(o => o.GetComponent<Combatant>()._initiative);
+    }
+
+    private void SpawnCombatants()
+    {
+        int playerPos = 0;
+        int enemyPos = 0;
+
+        foreach (GameObject o in BridgeInstance._toCombat)
+        {
+            if (!o.TryGetComponent(out Combatant oc))
+            {
+                Debug.LogError("Attempted to spawn object with no Combatant component", o);
+                return;
+            }
+
+            switch (oc._faction)
+            {
+                case Faction.player:
+                    _inCombat.Add(Instantiate(original: o, position: _playerSpawnPoints[playerPos].transform.position, rotation: _playerSpawnPoints[playerPos].transform.rotation));
+                    playerPos++;
+                    break;
+                case Faction.enemy:
+                    _inCombat.Add(Instantiate(original: o, position: _enemySpawnPoints[enemyPos].transform.position, rotation: _enemySpawnPoints[enemyPos].transform.rotation));
+                    enemyPos++;
+                    break;
+                default:
+                    Debug.LogError("Unknown faction has been attempted to spawn");
+                    break;
+            }
+        }
     }
 }

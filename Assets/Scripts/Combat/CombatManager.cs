@@ -7,7 +7,7 @@ public class CombatManager : MonoBehaviour
     private CombatBridge BridgeInstance => CombatBridge.Instance;
     [SerializeField] private List<Transform> _playerSpawnPoints = new(4);
     [SerializeField] private List<Transform> _enemySpawnPoints = new(4);
-    private readonly List<GameObject> _inCombat = new(8);
+    private readonly List<GameObject> _inCombat = new();
     private int _nextInOrder;
 
     private void Start()
@@ -16,7 +16,7 @@ public class CombatManager : MonoBehaviour
         Refresh();
     }
 
-    public void NextTurn()
+    private void NextTurn()
     {
         if (_inCombat.Count == 0) return;
 
@@ -33,7 +33,7 @@ public class CombatManager : MonoBehaviour
         _nextInOrder++;
     }
 
-    public void Refresh()
+    private void Refresh()
     {
         _inCombat.OrderBy(o => o.GetComponent<Combatant>()._initiative);
     }
@@ -66,5 +66,6 @@ public class CombatManager : MonoBehaviour
                     break;
             }
         }
+        BridgeInstance.EndCombat();
     }
 }

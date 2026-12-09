@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using UnityEngine.Rendering;
 [RequireComponent(typeof(Rigidbody))]
 
 [RequireComponent(typeof(Collider))]
@@ -16,17 +17,30 @@ public class Move : MonoBehaviour
     private Rigidbody body;
     private Collider bodyCollider;
     private Vector3 movementInput;
+    private Animator anim;
+    public int facingDirection = 1;
 
     private void Awake()
     {
         body = GetComponent<Rigidbody>();
         bodyCollider = GetComponent<Collider>();
+        anim = GetComponentInChildren<Animator>();
     }
 
     public void Movement(Vector3 dir)
     {
         dir.y = 0f;
         movementInput = Vector3.ClampMagnitude(dir, 1f);
+
+        if (anim != null)
+        {
+            const float movementThreshold = 0.01f;
+            anim.SetBool("isWalkingX", Mathf.Abs(movementInput.x) > movementThreshold);
+            anim.SetBool("isWalkingUp", movementInput.z > movementThreshold);
+            anim.SetBool("isWalkingDown", movementInput.z < -movementThreshold);
+            anim.SetBool("isIdle", movementInput.sqrMagnitude < movementThreshold * movementThreshold);
+        }
+        Flip();
     }
 
     private void FixedUpdate()
@@ -103,5 +117,23 @@ public class Move : MonoBehaviour
         }
 
         return foundGround;
+    }
+
+    void Flip()
+    {
+        if (movementInput.x == 0f)
+        {
+            facingDirection = 1;
+        }
+        if (movementInput.x > 0.1f)
+        {
+            facingDirection = 1;
+        }
+        else if (movementInput.x < -0.1f)
+        {
+            facingDirection = -1;
+        }
+
+        transform.localScale = new Vector3(facingDirection, 1, 1);
     }
 }

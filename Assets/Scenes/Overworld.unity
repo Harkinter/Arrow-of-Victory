@@ -8307,6 +8307,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: -9114864491243427088, guid: 5109d8404bedbb6429e42f708940faf8, type: 3}
+      propertyPath: enemyTeam.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: -9114864491243427088, guid: 5109d8404bedbb6429e42f708940faf8, type: 3}
+      propertyPath: 'enemyTeam.Array.data[0]'
+      value: 
+      objectReference: {fileID: 5972470821438448080, guid: 4652c1b89a6dfc84b86abd73384bca9b, type: 3}
+    - target: {fileID: -9114864491243427088, guid: 5109d8404bedbb6429e42f708940faf8, type: 3}
+      propertyPath: 'enemyTeam.Array.data[2]'
+      value: 
+      objectReference: {fileID: 5972470821438448080, guid: 5346ba4f11d85e944be42339682624c6, type: 3}
+    - target: {fileID: -9114864491243427088, guid: 5109d8404bedbb6429e42f708940faf8, type: 3}
+      propertyPath: 'enemyTeam.Array.data[3]'
+      value: 
+      objectReference: {fileID: 5972470821438448080, guid: 4652c1b89a6dfc84b86abd73384bca9b, type: 3}
+    - target: {fileID: -9114864491243427088, guid: 5109d8404bedbb6429e42f708940faf8, type: 3}
+      propertyPath: 'enemyTeam.Array.data[4]'
+      value: 
+      objectReference: {fileID: 5972470821438448080, guid: 4652c1b89a6dfc84b86abd73384bca9b, type: 3}
     - target: {fileID: 1292921307651823966, guid: 5109d8404bedbb6429e42f708940faf8, type: 3}
       propertyPath: m_LocalPosition.x
       value: -27

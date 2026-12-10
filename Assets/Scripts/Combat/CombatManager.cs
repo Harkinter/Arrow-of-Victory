@@ -23,36 +23,28 @@ public class CombatManager : MonoBehaviour
     {
         SpawnCombatants();
         Refresh();
-        await NextTurn();
+        await TurnHandler();
     }
 
-    private void Update()
-    {
-        Debug.Log(Time.fixedTime);
-    }
     // Combat handlers
-    private async Task NextTurn()
+    private async Task TurnHandler()
     {
         while (_inCombat.Count > 0)
         {
+            if (_inCombat == null) { Refresh(); continue; }
             _nextInOrder %= _inCombat.Count;
+            if (!_inCombat[_nextInOrder].TryGetComponent(out Combatant combatant)) continue;
 
-            GameObject combatantObject = _inCombat[_nextInOrder];
-            Combatant combatant = combatantObject.GetComponent<Combatant>();
-
-            if (!combatant._dead)
+            (Action, Combatant) turnAction = combatant._controlType switch
             {
-                (Action, Combatant) turnAction = combatant._controlType switch
-                {
-                    ControlType.player => await WaitForPlayerInput(combatant),
-                    ControlType.artificial => await GetArtificialAction(combatant),
-                    _ => (null, null)
-                };
+                ControlType.player => await WaitForPlayerInput(combatant),
+                ControlType.artificial => await GetArtificialAction(combatant),
+                _ => (null, null)
+            };
 
-                if (turnAction.Item1 != null && turnAction.Item2 != null)
-                {
-                    Cast(turnAction.Item1, turnAction.Item2);
-                }
+            if (turnAction.Item1 != null && turnAction.Item2 != null)
+            {
+                Cast(turnAction.Item1, turnAction.Item2);
             }
 
             _nextInOrder++;
@@ -81,9 +73,7 @@ public class CombatManager : MonoBehaviour
     }
     private void Refresh()
     {
-        _inCombat.Sort((left, right) =>
-            right.GetComponent<Combatant>()._initiative.CompareTo(
-                left.GetComponent<Combatant>()._initiative));
+        _inCombat.Sort((left, right) => right.GetComponent<Combatant>()._initiative.CompareTo(left.GetComponent<Combatant>()._initiative));
     }
     private void SpawnCombatants()
     {
@@ -101,11 +91,17 @@ public class CombatManager : MonoBehaviour
             switch (oc._faction)
             {
                 case Faction.player:
-                    _inCombat.Add(Instantiate(original: o, position: _playerSpawnPoints[playerPos].transform.position, rotation: _playerSpawnPoints[playerPos].transform.rotation));
+                    var oip = Instantiate(o);
+                    oip.transform.position = _playerSpawnPoints[playerPos].transform.position;
+                    oip.GetComponentInChildren<SpriteRenderer>().gameObject.transform.rotation = _playerSpawnPoints[playerPos].transform.rotation;
+                    _inCombat.Add(oip);
                     playerPos++;
                     break;
                 case Faction.enemy:
-                    _inCombat.Add(Instantiate(original: o, position: _enemySpawnPoints[enemyPos].transform.position, rotation: _enemySpawnPoints[enemyPos].transform.rotation));
+                    var oie = Instantiate(o);
+                    oie.transform.position = _enemySpawnPoints[enemyPos].transform.position;
+                    oie.GetComponentInChildren<SpriteRenderer>().gameObject.transform.rotation = _enemySpawnPoints[enemyPos].transform.rotation;
+                    _inCombat.Add(oie);
                     enemyPos++;
                     break;
                 default:
@@ -130,12 +126,15 @@ public class CombatManager : MonoBehaviour
     }
     public void Attack(Combatant target, int amount)
     {
-        if (target._currentHealth <= amount)
+        Debug.Log(amount);
+        if (target._currentHealth + target._defense <= amount)
         {
+            _inCombat.Remove(target.gameObject);
             Destroy(target.gameObject);
             Refresh();
         }
         else target._currentHealth -= amount;
+        target.healthVisual.text = $"{target._currentHealth}/{target._maxHealth}";
     }
     public void Heal(Combatant target, int amount)
     {
@@ -144,6 +143,7 @@ public class CombatManager : MonoBehaviour
             target._currentHealth = target._maxHealth;
         }
         else target._currentHealth += amount;
+        target.healthVisual.text = $"{target._currentHealth}/{target._maxHealth}";
     }
 
     // UI
@@ -198,7 +198,7 @@ public class CombatManager : MonoBehaviour
             bool isFriendly = combatant._faction == actor._faction;
             bool matchesTargetable = action._targetable == Targetable.ally ? isFriendly : !isFriendly;
 
-            if (matchesTargetable && !combatant._dead)
+            if (matchesTargetable)
             {
                 targets.Add(combatant);
             }
@@ -211,7 +211,7 @@ public class CombatManager : MonoBehaviour
     {
         if (actions.Count > _uiSlots.Length)
         {
-            Debug.LogError($"Cannot display {actions.Count} actions in {_uiSlots.Length} UI slots.");
+            Debug.LogError("Illegal amount of actions", this);
         }
 
         for (int i = 0; i < _uiSlots.Length; i++)
@@ -229,11 +229,6 @@ public class CombatManager : MonoBehaviour
 
     private void TargetsToPlayer(List<Combatant> targets)
     {
-        if (targets.Count > _uiSlots.Length)
-        {
-            Debug.LogError($"Cannot display {targets.Count} targets in {_uiSlots.Length} UI slots.");
-        }
-
         for (int i = 0; i < _uiSlots.Length; i++)
         {
             bool hasTarget = i < targets.Count;

@@ -1,5 +1,6 @@
 
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 public class Combatant : MonoBehaviour
 {
@@ -12,8 +13,15 @@ public class Combatant : MonoBehaviour
     public int _initiative;
     public List<Action> _actions;
 
+    [Header("UI")]
+    public TMP_Text healthVisual;
+
     [HideInInspector] public int _currentHealth;
-    [HideInInspector] public bool _dead;
+
+    private void Start()
+    {
+        _currentHealth = _maxHealth;
+    }
 }
 
 public enum Faction

@@ -2,12 +2,20 @@ using UnityEngine;
 
 public class EnemyController : MonoBehaviour
 {
-    public EnemyMovement movement;
-    public Transform player;
+    public Move _move;
+    public Transform _player;
+    public float _detectionRange = 5f;
 
     private void FixedUpdate()
     {
-        movement.Move(player);
+        if (Vector3.Distance(_player.position, transform.position) <= _detectionRange)
+        {
+            _move.Movement((_player.position - transform.position).normalized);
+        }
+        else
+        {
+            _move.Movement(Vector3.zero);
+        }
     }
 
 }

@@ -1,6 +1,6 @@
 
-using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.Rendering;
 [RequireComponent(typeof(Rigidbody))]
 
 [RequireComponent(typeof(Collider))]
@@ -12,54 +12,35 @@ public class Move : MonoBehaviour
     [SerializeField] private float hoverHeight = 0.15f;
     [SerializeField] private float probeStartHeight = 0.25f;
     [SerializeField] private float probeDistance = 0.5f;
-    [SerializeField] private float hoverStrength = 80f;
-    [SerializeField] private float hoverDamping = 12f;
     [SerializeField] private LayerMask groundLayers = ~0;
 
     private Rigidbody body;
     private Collider bodyCollider;
     private Vector3 movementInput;
-
-    // Animator for controlling animations
-    public Animator anim;
+    private Animator anim;
     public int facingDirection = 1;
 
     private void Awake()
     {
         body = GetComponent<Rigidbody>();
         bodyCollider = GetComponent<Collider>();
+        anim = GetComponentInChildren<Animator>();
     }
 
     public void Movement(Vector3 dir)
     {
         dir.y = 0f;
         movementInput = Vector3.ClampMagnitude(dir, 1f);
-    }
 
-    void HandleAnimations()
-    {
-        anim.SetBool("isIdle", Mathf.Abs(movementInput.x) < 0.1f && Mathf.Abs(movementInput.z) < 0.1f);
-        anim.SetBool("isWalkingX", Mathf.Abs(movementInput.x) > 0.1f);
-        anim.SetBool("isWalkingUp", movementInput.z > 0.1f);
-        anim.SetBool("isWalkingDown", movementInput.z < -0.1f);
-    }
-    void Flip()
-    {
-        if(movementInput.x > 0.1f)
+        if (anim != null)
         {
-            facingDirection = 1;
+            const float movementThreshold = 0.01f;
+            anim.SetBool("isWalkingX", Mathf.Abs(movementInput.x) > movementThreshold);
+            anim.SetBool("isWalkingUp", movementInput.z > movementThreshold);
+            anim.SetBool("isWalkingDown", movementInput.z < -movementThreshold);
+            anim.SetBool("isIdle", movementInput.sqrMagnitude < movementThreshold * movementThreshold);
         }
-        else if (movementInput.x < -0.1f)
-        {
-            facingDirection = -1;
-        }
-        transform.localScale = new Vector3(facingDirection, 1f, 1f);
-    }
-
-    void Update()
-    {
         Flip();
-        HandleAnimations();
     }
 
     private void FixedUpdate()
@@ -69,11 +50,10 @@ public class Move : MonoBehaviour
         if (grounded)
         {
             float distanceError = targetDistance - groundHit.distance;
-            float verticalSpeed = Vector3.Dot(body.linearVelocity, Vector3.up);
-            float hoverAcceleration = -Vector3.Dot(Physics.gravity, Vector3.up)
-                + distanceError * hoverStrength
-                - verticalSpeed * hoverDamping;
-            body.AddForce(Vector3.up * hoverAcceleration, ForceMode.Acceleration);
+            Vector3 velocity = body.linearVelocity;
+            velocity.y = 0f;
+            body.linearVelocity = velocity;
+            body.MovePosition(body.position + Vector3.up * distanceError);
         }
 
         Vector3 moveDirection = movementInput;
@@ -137,5 +117,23 @@ public class Move : MonoBehaviour
         }
 
         return foundGround;
+    }
+
+    void Flip()
+    {
+        if (movementInput.x == 0f)
+        {
+            facingDirection = 1;
+        }
+        if (movementInput.x > 0.1f)
+        {
+            facingDirection = 1;
+        }
+        else if (movementInput.x < -0.1f)
+        {
+            facingDirection = -1;
+        }
+
+        transform.localScale = new Vector3(facingDirection, 1, 1);
     }
 }

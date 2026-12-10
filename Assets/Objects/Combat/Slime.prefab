@@ -344,10 +344,11 @@ MonoBehaviour:
   _characterName: Slime
   _faction: 1
   _controlType: 1
-  _maxHealth: 25
+  _maxHealth: 50
   _defense: 0
-  _initiative: 10
+  _initiative: 20
   _actions:
   - {fileID: 11400000, guid: 86ee055b3576a6e4d80724d706f12a7a, type: 2}
+  - {fileID: 11400000, guid: 913f6df3e04f338429a6d1c4f71ef092, type: 2}
   healthVisual: {fileID: 5390469576348626432}
   _currentHealth: 0

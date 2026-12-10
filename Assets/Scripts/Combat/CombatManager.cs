@@ -53,11 +53,12 @@ public class CombatManager : MonoBehaviour
                 Cast(combatant, turnAction.Item1, turnAction.Item2);
             }
 
+            CheckVictory();
+
             _nextInOrder++;
             await Task.Yield();
         }
     }
-
     private async Task<(Action, Combatant)> GetArtificialAction(Combatant actor)
     {
         await Task.Yield();
@@ -116,6 +117,29 @@ public class CombatManager : MonoBehaviour
             }
         }
     }
+    private void CheckVictory()
+    {
+        int allyCount = 0;
+        int enemyCount = 0;
+        foreach (GameObject o in _inCombat)
+        {
+            if (o.TryGetComponent(out Combatant c))
+            {
+                switch (c._faction)
+                {
+                    case Faction.player:
+                        allyCount++;
+                        break;
+                    case Faction.enemy:
+                        enemyCount++;
+                        break;
+                }
+            }
+        }
+        if (enemyCount <= 0) CombatBridge.Instance.EndCombat();
+        else if (allyCount <= 0) CombatBridge.Instance.EndCombat();
+    }
+
 
     // Action handlers
     public void Cast(Combatant actor, Action action, Combatant target)

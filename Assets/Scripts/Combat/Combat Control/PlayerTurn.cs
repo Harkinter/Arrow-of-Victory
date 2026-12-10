@@ -1,8 +1,6 @@
-using UnityEngine;
-
-public class PlayerTurn : TurnInterface
+public class PlayerTurn : Turn
 {
-    public override void Act()
+    public override (Action, Combatant) Act()
     {
         throw new System.NotImplementedException();
     }

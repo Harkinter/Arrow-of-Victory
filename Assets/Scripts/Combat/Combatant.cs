@@ -9,7 +9,7 @@ public class Combatant : MonoBehaviour
     public int _defense;
     public int _initiative;
     public List<Action> _actions;
-    public TurnInterface _turn;
+    public Turn _turn;
 
     [HideInInspector] public int _currentHealth;
     [HideInInspector] public bool _dead;

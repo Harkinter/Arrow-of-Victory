@@ -26,16 +26,13 @@ public class CombatBridge : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
-    // Start of Combat
-    public void StartCombat(List<GameObject> combatants) // Begin transition to combat
+    public void StartCombat(List<GameObject> combatants)
     {
         _toCombat.AddRange(combatants);
         if (SceneManager.GetActiveScene().name == CombatSceneName) return;
         SceneManager.LoadScene(CombatSceneName);
     }
-
-    // End of Combat
-    public void EndCombat() // Begin transition to overworld
+    public void EndCombat()
     {
         if (SceneManager.GetActiveScene().name == OverworldSceneName) return;
         SceneManager.LoadScene(OverworldSceneName);

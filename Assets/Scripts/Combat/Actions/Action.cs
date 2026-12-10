@@ -3,7 +3,8 @@ using UnityEngine;
 public enum ActionType
 {
     attack,
-    heal
+    heal,
+    areaDamage
 }
 
 public enum Targetable
@@ -11,6 +12,7 @@ public enum Targetable
     enemy,
     ally
 }
+
 
 [CreateAssetMenu(fileName = "Action", menuName = "Scriptable/Action", order = 2)]
 public class Action : ScriptableObject

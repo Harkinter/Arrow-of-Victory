@@ -344,10 +344,10 @@ MonoBehaviour:
   _characterName: Demon
   _faction: 1
   _controlType: 1
-  _maxHealth: 1000
+  _maxHealth: 25
   _defense: 0
   _initiative: 10
   _actions:
-  - {fileID: 11400000, guid: 8e7ab075c592b5649aeef218b05e9b76, type: 2}
+  - {fileID: 11400000, guid: 86ee055b3576a6e4d80724d706f12a7a, type: 2}
   healthVisual: {fileID: 5390469576348626432}
   _currentHealth: 0

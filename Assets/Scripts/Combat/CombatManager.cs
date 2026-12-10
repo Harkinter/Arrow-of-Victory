@@ -53,12 +53,11 @@ public class CombatManager : MonoBehaviour
                 Cast(combatant, turnAction.Item1, turnAction.Item2);
             }
 
-            CheckVictory();
-
             _nextInOrder++;
             await Task.Yield();
         }
     }
+
     private async Task<(Action, Combatant)> GetArtificialAction(Combatant actor)
     {
         await Task.Yield();
@@ -117,29 +116,6 @@ public class CombatManager : MonoBehaviour
             }
         }
     }
-    private void CheckVictory()
-    {
-        int allyCount = 0;
-        int enemyCount = 0;
-        foreach (GameObject o in _inCombat)
-        {
-            if (o.TryGetComponent(out Combatant c))
-            {
-                switch (c._faction)
-                {
-                    case Faction.player:
-                        allyCount++;
-                        break;
-                    case Faction.enemy:
-                        enemyCount++;
-                        break;
-                }
-            }
-        }
-        if (enemyCount <= 0) CombatBridge.Instance.EndCombat();
-        else if (allyCount <= 0) CombatBridge.Instance.EndCombat();
-    }
-
 
     // Action handlers
     public void Cast(Combatant actor, Action action, Combatant target)
@@ -260,10 +236,12 @@ public class CombatManager : MonoBehaviour
 
         return (action, target);
     }
+
     public void SelectAction(Action action)
     {
         _actionChoice.TrySetResult(action);
     }
+
     public void SelectTarget(Combatant target)
     {
         if (_validTargets.Contains(target))
@@ -271,6 +249,7 @@ public class CombatManager : MonoBehaviour
             _targetChoice.TrySetResult(target);
         }
     }
+
     private List<Combatant> GetValidTargets(Combatant actor, Action action)
     {
         List<Combatant> targets = new();
@@ -288,6 +267,7 @@ public class CombatManager : MonoBehaviour
 
         return targets;
     }
+
     private void ActionsToPlayer(List<Action> actions)
     {
         if (actions.Count > _uiSlots.Length)
@@ -307,6 +287,7 @@ public class CombatManager : MonoBehaviour
             }
         }
     }
+
     private void TargetsToPlayer(List<Combatant> targets)
     {
         for (int i = 0; i < _uiSlots.Length; i++)
@@ -323,6 +304,7 @@ public class CombatManager : MonoBehaviour
             }
         }
     }
+
     private void SetSlot(int index, string label, bool interactable)
     {
         Button slot = _uiSlots[index];

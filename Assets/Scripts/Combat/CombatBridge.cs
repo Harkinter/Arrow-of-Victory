@@ -29,6 +29,7 @@ public class CombatBridge : MonoBehaviour
     public void StartCombat(List<GameObject> combatants)
     {
         _toCombat.AddRange(combatants);
+        SaveStateManager.Instance.PackWorld();
         if (SceneManager.GetActiveScene().name == CombatSceneName) return;
         SceneManager.LoadScene(CombatSceneName);
     }
@@ -37,5 +38,6 @@ public class CombatBridge : MonoBehaviour
         if (SceneManager.GetActiveScene().name == OverworldSceneName) return;
         SceneManager.LoadScene(OverworldSceneName);
         _toCombat.Clear();
+        SaveStateManager.Instance.RestoreWorld();
     }
 }

@@ -3,15 +3,18 @@ using UnityEngine;
 
 public class Enemy : MonoBehaviour
 {
-    [SerializeField] private List<GameObject> enemyTeam;
+    public List<GameObject> enemyTeam;
+    public GameObject spawner;
     private bool triggered;
     private void OnCollisionEnter(Collision collision)
     {
         if (triggered) return;
         triggered = true;
-        // if (!collision.gameObject.TryGetComponent(out PlayerTeam playerTeam))
+
+        if (!collision.gameObject.CompareTag("Player")) return;
+
         List<GameObject> combatants = enemyTeam;
-        // combatants.AddRange(combatants);
+        SaveStateManager.Instance.DisableSpawner(spawner.transform.position);
         CombatBridge.Instance.StartCombat(combatants);
     }
 }

@@ -22,7 +22,7 @@ public class Menu : MonoBehaviour
     public static Menu Instance { get; private set; }
 
     // Each entry owns a persistent creature clone and its inventory-only UI state.
-    private readonly List<CreatureEntry> _creatures = new();
+    public List<CreatureEntry> _creatures = new();
     // Loaded from Assets/Resources/Actions so players can assign existing action assets.
     private readonly List<Action> _availableActions = new();
     private Vector2 _scrollPosition;
@@ -453,22 +453,22 @@ public class Menu : MonoBehaviour
             Destroy(entry.Creature);
         }
     }
+}
 
-    /// <summary>
-    /// Stores a creature clone alongside its icon and inventory panel state.
-    /// </summary>
-    private sealed class CreatureEntry
+/// <summary>
+/// Stores a creature clone alongside its icon and inventory panel state.
+/// </summary>
+public class CreatureEntry
+{
+    public readonly GameObject Creature;
+    public readonly Sprite Icon;
+    public bool IsOnTeam;
+    public bool ShowManagement;
+    public bool ShowSkills;
+
+    public CreatureEntry(GameObject creature, Sprite icon)
     {
-        public readonly GameObject Creature;
-        public readonly Sprite Icon;
-        public bool IsOnTeam;
-        public bool ShowManagement;
-        public bool ShowSkills;
-
-        public CreatureEntry(GameObject creature, Sprite icon)
-        {
-            Creature = creature;
-            Icon = icon;
-        }
+        Creature = creature;
+        Icon = icon;
     }
 }

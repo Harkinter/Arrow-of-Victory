@@ -10,8 +10,9 @@ GameObject:
   m_Component:
   - component: {fileID: 8746531660561414006}
   - component: {fileID: 5022431869473734707}
+  - component: {fileID: 1686534657563917985}
   m_Layer: 0
-  m_Name: Slime
+  m_Name: Demon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -81,7 +82,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7970909259963184619, guid: 696131938576968449b93e82ae092ec6, type: 3}
+  m_Sprite: {fileID: 815424164945274260, guid: 96bb8319903f7434ba81a853a7c8e3ac, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -91,6 +92,28 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!95 &1686534657563917985
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8808881042812735665}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 56b603f00fbd5924a9a5f23635836a5f, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &9154789992234230770
 GameObject:
   m_ObjectHideFlags: 0
@@ -106,7 +129,7 @@ GameObject:
   - component: {fileID: 6649760751142726115}
   - component: {fileID: 5715432488121319181}
   m_Layer: 0
-  m_Name: Monster 2
+  m_Name: Demon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -142,7 +165,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
   enemyTeam:
   - {fileID: 5972470821438448080, guid: 5346ba4f11d85e944be42339682624c6, type: 3}
-  - {fileID: 5972470821438448080, guid: 4652c1b89a6dfc84b86abd73384bca9b, type: 3}
+  - {fileID: 5972470821438448080, guid: 563f37f942a19964eb7c859275e0df53, type: 3}
 --- !u!114 &7021837265475834742
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -155,8 +178,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5ea37a2c20825744a86bb2ef10b266e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyController
-  visionDistance: 5
   _move: {fileID: 7098044392369705038}
+  _player: {fileID: 0}
+  _detectionRange: 5
 --- !u!114 &7098044392369705038
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -178,6 +202,7 @@ MonoBehaviour:
   groundLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  facingDirection: 1
 --- !u!54 &6649760751142726115
 Rigidbody:
   m_ObjectHideFlags: 0

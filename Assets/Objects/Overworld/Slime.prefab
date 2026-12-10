@@ -129,7 +129,7 @@ GameObject:
   - component: {fileID: 6649760751142726115}
   - component: {fileID: 5715432488121319181}
   m_Layer: 0
-  m_Name: Monster
+  m_Name: Slime
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -165,6 +165,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
   enemyTeam:
   - {fileID: 5972470821438448080, guid: 5346ba4f11d85e944be42339682624c6, type: 3}
+  - {fileID: 5972470821438448080, guid: 4652c1b89a6dfc84b86abd73384bca9b, type: 3}
+  - {fileID: 5972470821438448080, guid: 4652c1b89a6dfc84b86abd73384bca9b, type: 3}
   - {fileID: 5972470821438448080, guid: 4652c1b89a6dfc84b86abd73384bca9b, type: 3}
 --- !u!114 &7021837265475834742
 MonoBehaviour:

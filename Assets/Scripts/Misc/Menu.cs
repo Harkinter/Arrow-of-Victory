@@ -71,15 +71,6 @@ public class Menu : MonoBehaviour
             _inventoryOpen = false;
             return;
         }
-
-        if (Input.GetKeyDown(KeyCode.I))
-        {
-            _inventoryOpen = !_inventoryOpen;
-        }
-        else if (_inventoryOpen && Input.GetKeyDown(KeyCode.Escape))
-        {
-            _inventoryOpen = false;
-        }
     }
 
     public bool AddCapturedEnemy(GameObject capturedEnemy)

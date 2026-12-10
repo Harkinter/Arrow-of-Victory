@@ -10,7 +10,6 @@ public class CombatBridge : MonoBehaviour
 
 
     public List<GameObject> _toCombat = new();
-    private bool _isLoadingScene;
 
     private void Awake()
     {
@@ -24,53 +23,19 @@ public class CombatBridge : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (Instance != this) return;
-
-        SceneManager.sceneLoaded -= OnCombatLoaded;
-        SceneManager.sceneLoaded -= OnOverworldLoaded;
-        Instance = null;
+        if (Instance == this) Instance = null;
     }
 
-    private void Start()
+    public void StartCombat(List<GameObject> combatants)
     {
-        StartCombat();
-    }
-
-    // Start of Combat
-
-    public void StartCombat() // Begin transition to combat
-    {
-        if (_isLoadingScene || SceneManager.GetActiveScene().name == CombatSceneName) return;
-
+        _toCombat.AddRange(combatants);
+        if (SceneManager.GetActiveScene().name == CombatSceneName) return;
         SceneManager.LoadScene(CombatSceneName);
-        _isLoadingScene = true;
-        SceneManager.sceneLoaded += OnCombatLoaded;
     }
-
-    private void OnCombatLoaded(Scene scene, LoadSceneMode mode) // Begin combat after transition
+    public void EndCombat()
     {
-        if (scene.name != CombatSceneName) return;
-
-        _isLoadingScene = false;
-        SceneManager.sceneLoaded -= OnCombatLoaded;
-    }
-
-    // End of Combat
-
-    public void EndCombat() // Begin transition to overworld
-    {
-        if (_isLoadingScene || SceneManager.GetActiveScene().name == OverworldSceneName) return;
-
-        _isLoadingScene = true;
+        if (SceneManager.GetActiveScene().name == OverworldSceneName) return;
         SceneManager.LoadScene(OverworldSceneName);
-        SceneManager.sceneLoaded += OnOverworldLoaded;
-    }
-
-    private void OnOverworldLoaded(Scene scene, LoadSceneMode mode) // Activate overworld after transition
-    {
-        if (scene.name != OverworldSceneName) return;
-
-        _isLoadingScene = false;
-        SceneManager.sceneLoaded -= OnOverworldLoaded;
+        _toCombat.Clear();
     }
 }

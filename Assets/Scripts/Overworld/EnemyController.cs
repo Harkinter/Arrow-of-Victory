@@ -17,5 +17,4 @@ public class EnemyController : MonoBehaviour
             _move.Movement(Vector3.zero);
         }
     }
-
 }

@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -24,7 +23,7 @@ public class CombatManager : MonoBehaviour
     {
         SpawnCombatants();
         Refresh();
-        _ = NextTurn();
+        await NextTurn();
     }
 
     private void Update()
@@ -133,8 +132,8 @@ public class CombatManager : MonoBehaviour
     {
         if (target._currentHealth <= amount)
         {
-            target._currentHealth = 0;
-            target._dead = true;
+            Destroy(target.gameObject);
+            Refresh();
         }
         else target._currentHealth -= amount;
     }
@@ -171,6 +170,8 @@ public class CombatManager : MonoBehaviour
         _targetChoice = new TaskCompletionSource<Combatant>();
         TargetsToPlayer(_validTargets);
         Combatant target = await _targetChoice.Task;
+
+        foreach (Button button in _uiSlots) button.interactable = false;
 
         return (action, target);
     }
@@ -237,12 +238,7 @@ public class CombatManager : MonoBehaviour
         {
             bool hasTarget = i < targets.Count;
             Combatant target = hasTarget ? targets[i] : null;
-            string targetName = hasTarget ? target.gameObject.name : string.Empty;
-            const string cloneSuffix = "(Clone)";
-            if (targetName.EndsWith(cloneSuffix))
-            {
-                targetName = targetName.Substring(0, targetName.Length - cloneSuffix.Length);
-            }
+            string targetName = hasTarget ? target._characterName : string.Empty;
 
             SetSlot(i, targetName, hasTarget);
 

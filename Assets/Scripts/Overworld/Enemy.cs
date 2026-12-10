@@ -8,7 +8,7 @@ public class Enemy : MonoBehaviour
     {
         // if (!collision.gameObject.TryGetComponent(out PlayerTeam playerTeam))
         List<GameObject> combatants = enemyTeam;
-        combatants.AddRange(combatants);
+        // combatants.AddRange(combatants);
         CombatBridge.Instance.StartCombat(combatants);
     }
 }

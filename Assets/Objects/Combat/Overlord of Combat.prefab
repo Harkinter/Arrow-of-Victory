@@ -44,8 +44,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0da0edb247b3c3a41b63c521188fba6e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatBridge
-  _toCombat:
-  - {fileID: 5972470821438448080, guid: 5346ba4f11d85e944be42339682624c6, type: 3}
-  - {fileID: 5972470821438448080, guid: 5346ba4f11d85e944be42339682624c6, type: 3}
-  - {fileID: 5972470821438448080, guid: 5346ba4f11d85e944be42339682624c6, type: 3}
-  - {fileID: 5972470821438448080, guid: 5346ba4f11d85e944be42339682624c6, type: 3}
+  _toCombat: []

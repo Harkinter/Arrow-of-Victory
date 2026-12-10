@@ -4,6 +4,7 @@ using UnityEngine;
 public class Combatant : MonoBehaviour
 {
     [Header("Properties")]
+    public string _characterName = "";
     public Faction _faction;
     public ControlType _controlType;
     public int _maxHealth;

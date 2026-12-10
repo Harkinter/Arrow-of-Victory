@@ -1325,9 +1325,25 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1953344463574148021, guid: 6f8e43ad140bf1a4487031d5676ab710, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 298772330807074366, guid: 68c159690b90999459eab194e8387bd4, type: 3}
     - target: {fileID: 2498873367953768273, guid: 6f8e43ad140bf1a4487031d5676ab710, type: 3}
       propertyPath: m_Name
       value: Cloaked Stranger 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4300109021856805881, guid: 6f8e43ad140bf1a4487031d5676ab710, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4300109021856805881, guid: 6f8e43ad140bf1a4487031d5676ab710, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4300109021856805881, guid: 6f8e43ad140bf1a4487031d5676ab710, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4300109021856805881, guid: 6f8e43ad140bf1a4487031d5676ab710, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2964,6 +2980,10 @@ PrefabInstance:
     - target: {fileID: 9154789992234230770, guid: 5109d8404bedbb6429e42f708940faf8, type: 3}
       propertyPath: m_Name
       value: Slime
+      objectReference: {fileID: 0}
+    - target: {fileID: 9154789992234230770, guid: 5109d8404bedbb6429e42f708940faf8, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

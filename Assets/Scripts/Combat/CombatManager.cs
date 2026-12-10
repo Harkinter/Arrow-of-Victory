@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -11,6 +12,11 @@ public class CombatManager : MonoBehaviour
 
     [Header("UI")]
     [SerializeField] private Button[] _uiSlots = new Button[4];
+
+    [Header("Animation")]
+    [SerializeField] private float _attackAnimationResetDelay = 0.5f;
+    [SerializeField] private float _hurtAnimationResetDelay = 0.35f;
+    [SerializeField] private float _deathAnimationDestroyDelay = 1f;
 
     private readonly List<GameObject> _inCombat = new();
     private CombatBridge BridgeInstance => CombatBridge.Instance;
@@ -44,7 +50,7 @@ public class CombatManager : MonoBehaviour
 
             if (turnAction.Item1 != null && turnAction.Item2 != null)
             {
-                Cast(turnAction.Item1, turnAction.Item2);
+                Cast(combatant, turnAction.Item1, turnAction.Item2);
             }
 
             _nextInOrder++;
@@ -112,11 +118,17 @@ public class CombatManager : MonoBehaviour
     }
 
     // Action handlers
-    public void Cast(Action action, Combatant target)
+    public void Cast(Combatant actor, Action action, Combatant target)
     {
         switch (action._actionType)
         {
             case ActionType.attack:
+                Animator attackerAnimator = actor != null ? actor.GetComponentInChildren<Animator>() : null;
+                if (attackerAnimator != null)
+                {
+                    attackerAnimator.SetBool("isAttacking", true);
+                    StartCoroutine(ResetAttackFlag(attackerAnimator));
+                }
                 Attack(target, action._power);
                 break;
             case ActionType.heal:
@@ -124,18 +136,67 @@ public class CombatManager : MonoBehaviour
                 break;
         }
     }
+
+    private IEnumerator ResetAttackFlag(Animator attackerAnimator)
+    {
+        yield return new WaitForSeconds(_attackAnimationResetDelay);
+        if (attackerAnimator != null)
+        {
+            attackerAnimator.SetBool("isAttacking", false);
+        }
+    }
+
     public void Attack(Combatant target, int amount)
     {
+        if (target == null) return;
+
         Debug.Log(amount);
+        Animator targetAnimator = target.GetComponentInChildren<Animator>();
+
         if (target._currentHealth + target._defense <= amount)
         {
+            target._currentHealth = 0;
+            target.healthVisual.text = $"{target._currentHealth}/{target._maxHealth}";
+
+            if (targetAnimator != null)
+            {
+                targetAnimator.SetBool("isDead", true);
+            }
+
             _inCombat.Remove(target.gameObject);
-            Destroy(target.gameObject);
             Refresh();
+            StartCoroutine(DestroyAfterDeathAnimation(target.gameObject));
+            return;
         }
-        else target._currentHealth -= amount;
+
+        target._currentHealth -= amount;
         target.healthVisual.text = $"{target._currentHealth}/{target._maxHealth}";
+
+        if (targetAnimator != null)
+        {
+            targetAnimator.SetBool("isHurt", true);
+            StartCoroutine(ResetHurtFlag(targetAnimator));
+        }
     }
+
+    private IEnumerator ResetHurtFlag(Animator targetAnimator)
+    {
+        yield return new WaitForSeconds(_hurtAnimationResetDelay);
+        if (targetAnimator != null)
+        {
+            targetAnimator.SetBool("isHurt", false);
+        }
+    }
+
+    private IEnumerator DestroyAfterDeathAnimation(GameObject targetObject)
+    {
+        yield return new WaitForSeconds(_deathAnimationDestroyDelay);
+        if (targetObject != null)
+        {
+            Destroy(targetObject);
+        }
+    }
+
     public void Heal(Combatant target, int amount)
     {
         if (target._currentHealth + amount > target._maxHealth)

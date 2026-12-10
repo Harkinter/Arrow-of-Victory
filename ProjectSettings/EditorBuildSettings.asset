@@ -6,6 +6,12 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/Menu.unity
+    guid: 3a5b4605dff2d284793393dc381a0e43
+  - enabled: 1
+    path: Assets/Scenes/Overworld.unity
+    guid: fc0f9b0f30b6aa94ea3c250ce721d214
+  - enabled: 1
     path: Assets/Scenes/Combat Theatre.unity
     guid: a3d205c2c5f9d034e8f911d57b16ff45
   - enabled: 1

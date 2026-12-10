@@ -2,23 +2,19 @@ using UnityEngine;
 
 public class EnemyController : MonoBehaviour
 {
-    [Header("Properties")]
-    [SerializeField] private float visionDistance;
-
-    [Header("Requirements")]
-    [SerializeField] private Move _move;
-
-    private Transform _player;
-    private void Start()
-    {
-        _player = GameObject.FindGameObjectWithTag("Player").transform;
-    }
+    public Move _move;
+    public Transform _player;
+    public float _detectionRange = 5f;
 
     private void FixedUpdate()
     {
-        Vector3 relativePosition = _player.transform.position - transform.position;
-        float distance = Mathf.Abs(relativePosition.x) + Mathf.Abs(relativePosition.z);
-        if (distance <= visionDistance) _move.Movement((_player.position - transform.position).normalized);
+        if (Vector3.Distance(_player.position, transform.position) <= _detectionRange)
+        {
+            _move.Movement((_player.position - transform.position).normalized);
+        }
+        else
+        {
+            _move.Movement(Vector3.zero);
+        }
     }
-
 }

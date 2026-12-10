@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using System.Linq;
+using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,42 +9,82 @@ public class CombatManager : MonoBehaviour
     [Header("Spawns")]
     [SerializeField] private List<Transform> _playerSpawnPoints = new(4);
     [SerializeField] private List<Transform> _enemySpawnPoints = new(4);
+
     [Header("UI")]
-    [SerializeField] private (Button, Text)[] _uiSlots = new (Button, Text)[4];
+    [SerializeField] private Button[] _uiSlots = new Button[4];
+
     private readonly List<GameObject> _inCombat = new();
     private CombatBridge BridgeInstance => CombatBridge.Instance;
     private int _nextInOrder;
+    private TaskCompletionSource<Action> _actionChoice;
+    private TaskCompletionSource<Combatant> _targetChoice;
+    private List<Combatant> _validTargets = new();
 
-    private void Start()
+    private async void Start()
     {
         SpawnCombatants();
         Refresh();
-        NextTurn();
+        _ = NextTurn();
     }
 
-    // Combat handlers
-    private void NextTurn()
+    private void Update()
     {
-        if (_inCombat.Count == 0) return;
-
-        _nextInOrder %= _inCombat.Count;
-
-        GameObject combatantObject = _inCombat[_nextInOrder];
-        if (!combatantObject.TryGetComponent(out Turn turn))
+        Debug.Log(Time.fixedTime);
+    }
+    // Combat handlers
+    private async Task NextTurn()
+    {
+        while (_inCombat.Count > 0)
         {
-            Debug.LogError($"{combatantObject.name} has no turn component.", combatantObject);
-            return;
+            _nextInOrder %= _inCombat.Count;
+
+            GameObject combatantObject = _inCombat[_nextInOrder];
+            Combatant combatant = combatantObject.GetComponent<Combatant>();
+
+            if (!combatant._dead)
+            {
+                (Action, Combatant) turnAction = combatant._controlType switch
+                {
+                    ControlType.player => await WaitForPlayerInput(combatant),
+                    ControlType.artificial => await GetArtificialAction(combatant),
+                    _ => (null, null)
+                };
+
+                if (turnAction.Item1 != null && turnAction.Item2 != null)
+                {
+                    Cast(turnAction.Item1, turnAction.Item2);
+                }
+            }
+
+            _nextInOrder++;
+            await Task.Yield();
+        }
+    }
+
+    private async Task<(Action, Combatant)> GetArtificialAction(Combatant actor)
+    {
+        await Task.Yield();
+
+        if (actor._actions.Count == 0)
+        {
+            return (null, null);
         }
 
-        // Either turn handler returns both chosen action and target selection, which is passed to Cast for completion
-        (Action, Combatant) turnAction = turn.Act();
-        Cast(turnAction.Item1, turnAction.Item2);
+        Action action = actor._actions[Random.Range(0, actor._actions.Count)];
+        List<Combatant> validTargets = GetValidTargets(actor, action);
+        if (validTargets.Count == 0)
+        {
+            return (null, null);
+        }
 
-        _nextInOrder++;
+        Combatant target = validTargets[Random.Range(0, validTargets.Count)];
+        return (action, target);
     }
     private void Refresh()
     {
-        _inCombat.OrderBy(o => o.GetComponent<Combatant>()._initiative);
+        _inCombat.Sort((left, right) =>
+            right.GetComponent<Combatant>()._initiative.CompareTo(
+                left.GetComponent<Combatant>()._initiative));
     }
     private void SpawnCombatants()
     {
@@ -100,7 +140,7 @@ public class CombatManager : MonoBehaviour
     }
     public void Heal(Combatant target, int amount)
     {
-        if (target._currentHealth + amount < target._maxHealth)
+        if (target._currentHealth + amount > target._maxHealth)
         {
             target._currentHealth = target._maxHealth;
         }
@@ -108,14 +148,116 @@ public class CombatManager : MonoBehaviour
     }
 
     // UI
-    private void ActionsToUI(List<Action> actions)
+    public async Task<(Action, Combatant)> WaitForPlayerInput(Combatant actor)
     {
-        if (actions.Count > 4) Debug.LogError("Illegal number of actions");
-
-        int i = 0;
-        foreach(Action action in actions)
+        if (actor._actions.Count == 0)
         {
-            _uiSlots[i].Item2.text = action._name;
+            Debug.LogWarning($"{actor.name} has no actions.", actor);
+            return (null, null);
         }
+
+        _actionChoice = new TaskCompletionSource<Action>();
+        ActionsToPlayer(actor._actions);
+
+        Action action = await _actionChoice.Task;
+
+        _validTargets = GetValidTargets(actor, action);
+        if (_validTargets.Count == 0)
+        {
+            Debug.LogWarning($"{actor.name} has no valid targets for {action._name}.", actor);
+            return (null, null);
+        }
+
+        _targetChoice = new TaskCompletionSource<Combatant>();
+        TargetsToPlayer(_validTargets);
+        Combatant target = await _targetChoice.Task;
+
+        return (action, target);
+    }
+
+    public void SelectAction(Action action)
+    {
+        _actionChoice.TrySetResult(action);
+    }
+
+    public void SelectTarget(Combatant target)
+    {
+        if (_validTargets.Contains(target))
+        {
+            _targetChoice.TrySetResult(target);
+        }
+    }
+
+    private List<Combatant> GetValidTargets(Combatant actor, Action action)
+    {
+        List<Combatant> targets = new();
+        foreach (GameObject combatantObject in _inCombat)
+        {
+            Combatant combatant = combatantObject.GetComponent<Combatant>();
+            bool isFriendly = combatant._faction == actor._faction;
+            bool matchesTargetable = action._targetable == Targetable.ally ? isFriendly : !isFriendly;
+
+            if (matchesTargetable && !combatant._dead)
+            {
+                targets.Add(combatant);
+            }
+        }
+
+        return targets;
+    }
+
+    private void ActionsToPlayer(List<Action> actions)
+    {
+        if (actions.Count > _uiSlots.Length)
+        {
+            Debug.LogError($"Cannot display {actions.Count} actions in {_uiSlots.Length} UI slots.");
+        }
+
+        for (int i = 0; i < _uiSlots.Length; i++)
+        {
+            bool hasAction = i < actions.Count;
+            SetSlot(i, hasAction ? actions[i]._name : string.Empty, hasAction);
+
+            if (hasAction)
+            {
+                Action action = actions[i];
+                _uiSlots[i].onClick.AddListener(() => SelectAction(action));
+            }
+        }
+    }
+
+    private void TargetsToPlayer(List<Combatant> targets)
+    {
+        if (targets.Count > _uiSlots.Length)
+        {
+            Debug.LogError($"Cannot display {targets.Count} targets in {_uiSlots.Length} UI slots.");
+        }
+
+        for (int i = 0; i < _uiSlots.Length; i++)
+        {
+            bool hasTarget = i < targets.Count;
+            Combatant target = hasTarget ? targets[i] : null;
+            string targetName = hasTarget ? target.gameObject.name : string.Empty;
+            const string cloneSuffix = "(Clone)";
+            if (targetName.EndsWith(cloneSuffix))
+            {
+                targetName = targetName.Substring(0, targetName.Length - cloneSuffix.Length);
+            }
+
+            SetSlot(i, targetName, hasTarget);
+
+            if (hasTarget)
+            {
+                _uiSlots[i].onClick.AddListener(() => SelectTarget(target));
+            }
+        }
+    }
+
+    private void SetSlot(int index, string label, bool interactable)
+    {
+        Button slot = _uiSlots[index];
+        slot.GetComponentInChildren<Text>().text = label;
+        slot.onClick.RemoveAllListeners();
+        slot.interactable = interactable;
     }
 }

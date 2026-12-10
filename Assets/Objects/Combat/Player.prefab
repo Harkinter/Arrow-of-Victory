@@ -101,7 +101,6 @@ GameObject:
   m_Component:
   - component: {fileID: 7991321126833380872}
   - component: {fileID: 5168332079934683037}
-  - component: {fileID: 261656389334278623}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -137,22 +136,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 911737e4c61bb0f44b1d6791887d1434, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Combatant
+  _faction: 0
+  _controlType: 0
   _maxHealth: 100
-  _currentHealth: 0
   _defense: 2
   _initiative: 10
-  _actions: []
-  _faction: 0
-  _turn: {fileID: 261656389334278623}
---- !u!114 &261656389334278623
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5972470821438448080}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9cfce321d5a81a2429347a7b2c1cad4a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerTurn
+  _actions:
+  - {fileID: 11400000, guid: 393b6a841542d9c41868a838c9ee0b89, type: 2}
+  - {fileID: 11400000, guid: 913f6df3e04f338429a6d1c4f71ef092, type: 2}
+  _currentHealth: 0
+  _dead: 0

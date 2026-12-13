@@ -210,8 +210,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 099286fc7113a0d46bd664216042a6df, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Move
-  moveAcceleration: 25
-  maxMoveSpeed: 3
+  moveAcceleration: 50
+  maxMoveSpeed: 5
   groundFriction: 30
   hoverHeight: 0.1
   probeStartHeight: 0.1

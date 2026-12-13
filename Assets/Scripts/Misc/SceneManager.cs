@@ -37,8 +37,17 @@ public class SceneManager : MonoBehaviour
     {
         if (Instance == null)
         {
+            UnityEngine.Events.UnityAction<UnityEngine.SceneManagement.Scene, LoadSceneMode> onSceneLoaded = null;
+            onSceneLoaded = (scene, _) =>
+            {
+                if (scene.name != sceneName) return;
+
+                UnityEngine.SceneManagement.SceneManager.sceneLoaded -= onSceneLoaded;
+                onComplete?.Invoke();
+            };
+
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += onSceneLoaded;
             UnityEngine.SceneManagement.SceneManager.LoadScene(sceneName);
-            onComplete?.Invoke();
             return;
         }
 

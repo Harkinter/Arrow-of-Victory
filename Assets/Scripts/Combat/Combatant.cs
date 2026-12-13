@@ -21,6 +21,7 @@ public class Combatant : MonoBehaviour
     private void Start()
     {
         _currentHealth = _maxHealth;
+        healthVisual.text = $"{_currentHealth}/{_maxHealth}";
     }
 }
 

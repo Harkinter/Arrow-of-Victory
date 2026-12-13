@@ -32,10 +32,14 @@ public class CombatBridge : MonoBehaviour
         if (SceneManager.GetActiveScene().name == CombatSceneName) return;
         SceneManager.LoadScene(CombatSceneName);
     }
-    public void EndCombat()
+    public void EndCombat(bool win)
     {
         if (SceneManager.GetActiveScene().name == OverworldSceneName) return;
-        SceneManager.LoadScene(OverworldSceneName);
-        _toCombat.Clear();
+        SceneManager.LoadScene(OverworldSceneName, () =>
+        {
+            _toCombat.Clear();
+            if (win) SaveStateManager.Instance.RestoreWorld();
+            else SaveStateManager.Instance.DestroyWorld();
+        });
     }
 }

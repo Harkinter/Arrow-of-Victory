@@ -10,9 +10,9 @@ GameObject:
   m_Component:
   - component: {fileID: 8746531660561414006}
   - component: {fileID: 5022431869473734707}
-  - component: {fileID: 8063345900350458706}
+  - component: {fileID: 1686534657563917985}
   m_Layer: 0
-  m_Name: Slime
+  m_Name: Demon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -82,9 +82,9 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 4252797175941677972, guid: 8122ef9debceb9740907ebae75381d8b, type: 3}
+  m_Sprite: {fileID: 815424164945274260, guid: 96bb8319903f7434ba81a853a7c8e3ac, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 1
+  m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 0.5, y: 0.5}
@@ -92,7 +92,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!95 &8063345900350458706
+--- !u!95 &1686534657563917985
 Animator:
   serializedVersion: 7
   m_ObjectHideFlags: 0
@@ -102,7 +102,7 @@ Animator:
   m_GameObject: {fileID: 8808881042812735665}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 9a3f8df6bfba74c46bbd1db0eefff437, type: 2}
+  m_Controller: {fileID: 9100000, guid: 56b603f00fbd5924a9a5f23635836a5f, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -129,7 +129,7 @@ GameObject:
   - component: {fileID: 6649760751142726115}
   - component: {fileID: 5715432488121319181}
   m_Layer: 0
-  m_Name: Slime
+  m_Name: OWDemon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -165,9 +165,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
   enemyTeam:
   - {fileID: 5972470821438448080, guid: 5346ba4f11d85e944be42339682624c6, type: 3}
-  - {fileID: 5972470821438448080, guid: 4652c1b89a6dfc84b86abd73384bca9b, type: 3}
-  - {fileID: 5972470821438448080, guid: 4652c1b89a6dfc84b86abd73384bca9b, type: 3}
-  - {fileID: 5972470821438448080, guid: 4652c1b89a6dfc84b86abd73384bca9b, type: 3}
+  - {fileID: 5972470821438448080, guid: 563f37f942a19964eb7c859275e0df53, type: 3}
 --- !u!114 &7021837265475834742
 MonoBehaviour:
   m_ObjectHideFlags: 0

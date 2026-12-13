@@ -37,8 +37,12 @@ public class CombatManager : MonoBehaviour
     {
         while (_inCombat.Count > 0)
         {
-            if (_inCombat == null) { Refresh(); continue; }
             _nextInOrder %= _inCombat.Count;
+            if (_inCombat[_nextInOrder] == null)
+            {
+                Refresh();
+                continue;
+            }
             if (!_inCombat[_nextInOrder].TryGetComponent(out Combatant combatant)) continue;
 
             (Action, Combatant) turnAction = combatant._controlType switch
@@ -116,6 +120,29 @@ public class CombatManager : MonoBehaviour
             }
         }
     }
+    private void CheckVictory()
+    {
+        int allyCount = 0;
+        int enemyCount = 0;
+        foreach (GameObject o in _inCombat)
+        {
+            if (o.TryGetComponent(out Combatant c))
+            {
+                switch (c._faction)
+                {
+                    case Faction.player:
+                        allyCount++;
+                        break;
+                    case Faction.enemy:
+                        enemyCount++;
+                        break;
+                }
+            }
+        }
+        if (enemyCount <= 0) CombatBridge.Instance.EndCombat(true);
+        else if (allyCount <= 0) CombatBridge.Instance.EndCombat(false);
+    }
+
 
     // Action handlers
     public void Cast(Combatant actor, Action action, Combatant target)

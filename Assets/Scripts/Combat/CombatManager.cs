@@ -37,6 +37,8 @@ public class CombatManager : MonoBehaviour
     {
         while (_inCombat.Count > 0)
         {
+            CheckVictory();
+
             _nextInOrder %= _inCombat.Count;
             if (_inCombat[_nextInOrder] == null)
             {

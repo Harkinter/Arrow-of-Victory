@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class Enemy : MonoBehaviour
 {
-    [SerializeField] private List<GameObject> enemyTeam;
+    public List<GameObject> enemyTeam;
     private bool triggered;
     private void OnCollisionEnter(Collision collision)
     {

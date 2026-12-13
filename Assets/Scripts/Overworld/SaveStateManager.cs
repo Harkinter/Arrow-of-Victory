@@ -28,12 +28,12 @@ public class SaveStateManager : MonoBehaviour
     }
     public void RestoreWorld()
     {
-        Instantiate(playerPrefab, savedPosition, playerPrefab.transform.rotation);
+        GameObject player = Instantiate(playerPrefab, savedPosition, playerPrefab.transform.rotation);
         GameObject[] spawns = GameObject.FindGameObjectsWithTag("Spawn");
         foreach (GameObject o in spawns)
         {
             spawners.TryAdd(o.transform.position, true);
-            if (spawners[o.transform.position]) o.GetComponent<Spawner>().Spawn();
+            if (spawners[o.transform.position]) o.GetComponent<Spawner>().Spawn(player);
         }
         GameObject.FindGameObjectWithTag("Camera").GetComponent<SetVisionToPlayer>().Attach();
     }
